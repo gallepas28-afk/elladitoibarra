@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/* =========================================================
+   🎨 DESIGN TOKENS — Registro nativo en Tailwind v4
+   Genera automáticamente utilidades: bg-elladito-*, text-elladito-*,
+   border-elladito-*, y todas sus variantes.
+   ========================================================= */
+
+@theme {
+  /* ⬜ FONDOS Y SUPERFICIES */
+  --color-elladito-main:     #FEFEFE; /* Fondo principal de toda la página */
+  --color-elladito-surface:  #FBF4E7; /* Fondo sutil para tarjetas o secciones secundarias */
+
+  /* 🎯 MARCA / CATEGORÍAS */
+  --color-elladito-primary:   #F29201; /* Color principal de marca */
+  --color-elladito-secondary: #EDD9B3; /* Acento / estado hover */
+  --color-elladito-accent:    #F29201; /* Color de énfasis / insignias */
+
+  /* 📄 TIPOGRAFÍA (colores de texto) */
+  --color-elladito-text-main:  #211E1B; /* Texto principal oscuro */
+  --color-elladito-text-muted: #6B655E; /* Texto secundario / descripciones */
+  --color-elladito-text-light: #FEFEFE; /* Texto sobre superficies de color */
+
+  /* 📐 BORDER RADIUS (enfoque suave) */
+  --radius-elladito-sm: 8px;
+  --radius-elladito-md: 16px;
+  --radius-elladito-lg: 24px;
+
+  /* ✨ SOMBRAS */
+  --shadow-elladito-sm: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --shadow-elladito-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-elladito-lg: 0 30px 60px rgba(0, 0, 0, 0.14);
+}
+
+/* Familias tipográficas — mapeadas a las variables que inyecta next/font
+   (definidas en app/fonts/fonts.ts y aplicadas en layout.tsx).
+   Genera las utilidades `font-serif` (Prata) y `font-sans` (Archivo). */
+@theme inline {
+  --font-sans:  var(--font-elladito-sans);   /* Archivo — nav, eyebrow, cuerpo, CTA */
+  --font-serif: var(--font-elladito-serif);  /* Prata — H1 y títulos */
+}
+
+/* =========================================================
+   BASE — Estilos globales del documento
+   ========================================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-elladito-main);
+  color: var(--color-elladito-text-main);
+}
+
+/* =========================================================
+   COMPONENT PRIMITIVES — Patrones multi-propiedad
+   ========================================================= */
+
+@layer components {
+  /* CTA pill principal — naranja de marca con sombra de color */
+  .btn-elladito-primary {
+    display: inline-block;
+    background-color: var(--color-elladito-primary);
+    color: var(--color-elladito-text-light);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 16px 32px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--color-elladito-primary) 32%, transparent);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-elladito-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--color-elladito-primary) 40%, transparent);
+  }
+
+  /* CTA pill oscuro — negro de marca */
+  .btn-elladito-dark {
+    display: inline-block;
+    background-color: var(--color-elladito-text-main);
+    color: var(--color-elladito-text-light);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 16px 32px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--color-elladito-text-main) 22%, transparent);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-elladito-dark:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--color-elladito-text-main) 30%, transparent);
+  }
+}
+
+/* =========================================================
+   UTILITIES — Personalizaciones extras
+   ========================================================= */
+
+@layer utilities {
+  /* Scrollbar personalizado — adaptado a los tonos de la marca */
+  .custom-scrollbar::-webkit-scrollbar         { width: 8px; }
+  .custom-scrollbar::-webkit-scrollbar-track   { background: var(--color-elladito-surface); }
+  .custom-scrollbar::-webkit-scrollbar-thumb   {
+    background-color: var(--color-elladito-primary);
+    border-radius: 10px;
+    border: 2px solid var(--color-elladito-surface);
+    background-clip: content-box;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-elladito-secondary);
+  }
+
+  /* Debug borders — útiles durante el maquetado */
+  .debug-border-red   { border: 2px dashed #ff0000; }
+  .debug-border-green { border: 2px dashed #4ade80; }
+  .debug-border-blue  { border: 2px dashed #0000ff; }
+}
+
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
+
+@keyframes elladito-fade-in-up {
+  from { opacity: 0; transform: translateY(15px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
