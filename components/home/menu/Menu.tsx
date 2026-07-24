@@ -68,7 +68,7 @@ export default function Menu() {
               adentro, para que no compitan por la misma propiedad. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-35 w-35 -translate-x-1/2 -translate-y-1/2 lg:h-[clamp(150px,17vw,250px)] lg:w-[clamp(150px,17vw,250px)]"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-47 w-47 -translate-x-1/2 -translate-y-1/2 lg:h-[clamp(200px,22vw,340px)] lg:w-[clamp(200px,22vw,340px)]"
           >
             <motion.div
               initial={{ opacity: 0, scale: reducir ? 1 : 0.9 }}

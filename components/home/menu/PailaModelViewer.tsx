@@ -1,7 +1,14 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Center, Environment, Float, Preload, useGLTF } from "@react-three/drei";
+import {
+  Center,
+  Environment,
+  Float,
+  PerspectiveCamera,
+  Preload,
+  useGLTF,
+} from "@react-three/drei";
 import { Suspense, useMemo, useRef } from "react";
 import { Box3, Group, Vector3 } from "three";
 
@@ -39,7 +46,6 @@ function Paila() {
 export default function PailaModelViewer() {
   return (
     <Canvas
-      camera={{ position: [0, 0.3, 4.4], fov: 35 }}
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
       /* @react-three/fiber pone `pointer-events: auto` en su propio div
@@ -49,6 +55,17 @@ export default function PailaModelViewer() {
          capturaba el puntero y le robaba el hover a la tarjeta de abajo. */
       style={{ pointerEvents: "none" }}
     >
+      {/* Vista cenital: la cámara mira casi derecho hacia abajo, con una
+          leve inclinación para que las asas y el borde interior se lean
+          en perspectiva (no una elipse plana). `makeDefault` la registra
+          como la cámara activa del Canvas — sustituye a la prop `camera`
+          de arriba porque necesitamos `lookAt`, que esa prop no admite. */}
+      <PerspectiveCamera
+        makeDefault
+        position={[0, 4.3, 1.35]}
+        fov={35}
+        onUpdate={(camara) => camara.lookAt(0, 0, 0)}
+      />
       {/* Mismo esquema de luces que el Hero: key cálida + fill suave. */}
       <ambientLight intensity={0.45} />
       <directionalLight position={[3, 4, 5]} intensity={1.2} color="#ffe3c0" />
