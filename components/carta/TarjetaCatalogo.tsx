@@ -21,7 +21,7 @@ export default function TarjetaCatalogo({ producto, activo, onVer }: Props) {
       aria-label={
         activo ? `${producto.nombre} seleccionado` : `Ver ${producto.nombre}`
       }
-      className={`relative block aspect-[2/3] w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-elladito-primary ${
+      className={`relative block aspect-[2/3] w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-elladito-primary lg:h-[calc(100dvh-25rem)] lg:max-h-136 lg:min-h-80 lg:w-auto ${
         activo ? "cursor-default" : "cursor-pointer"
       }`}
     >

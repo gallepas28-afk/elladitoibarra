@@ -50,9 +50,10 @@ export default function CartaCategoria({
         </h1>
       </div>
 
-      {/* Galería centrada con padding lateral sutil; en desktop las tarjetas
-          se ajustan al alto de la pantalla (ver TarjetaCatalogo/Enfoque). */}
-      <div className="mx-auto w-full max-w-[1800px] px-3 pt-10 lg:px-4 lg:pt-6">
+      {/* Galería centrada; en desktop las tarjetas se ajustan al alto de la
+          pantalla (ver TarjetaCatalogo/Enfoque) y el grupo queda con padding
+          lateral y vertical para respirar. */}
+      <div className="mx-auto w-full max-w-[1800px] px-3 pt-10 lg:px-8 lg:pt-8">
         {activo ? (
           <GaleriaProductos
             productos={productos}
