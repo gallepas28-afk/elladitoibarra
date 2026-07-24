@@ -232,18 +232,19 @@ El canvas simplemente aparece con su fade cuando está listo.
 
 ## Assets
 
-### `paila_menus.glb` — bloqueante
+### `paila_menus.glb`
 
-**Pesa 13.9 MB. No puede desplegarse así.** Para comparar: los 7 modelos del
-Hero suman 7.5 MB *después* de optimizar.
+**Pesa 13.9 MB.** Para comparar: los 7 modelos del Hero suman 7.5 MB *después*
+de optimizar.
 
 Debe pasar por el proceso ya documentado en
 [`docs/OPTIMIZACION-MODELOS-3D.md`](../../OPTIMIZACION-MODELOS-3D.md):
 Draco para geometría + WebP con `--texture-size 1024` para texturas.
 
 - **Antes de tocar nada**, respaldar el original **fuera** de `public/`.
-- **Objetivo: ≤1.5 MB.** Si no baja de ahí, se detiene y se replantea el asset
-  antes de seguir con la sección.
+- **Objetivo: ≤1.5 MB.** No es bloqueante: si no baja de ahí, se reporta el
+  peso final y el usuario decide si se sigue igual o se replantea el asset.
+  La implementación no se detiene sola.
 
 ### Fotografías
 
@@ -284,7 +285,8 @@ como manda [`AGENTS.md`](../../../AGENTS.md).
 Al terminar, comprobar:
 
 1. `pnpm build` pasa sin errores ni warnings nuevos.
-2. `paila_menus.glb` en `public/` pesa ≤1.5 MB.
+2. Se reporta el peso final de `paila_menus.glb` en `public/`. Si supera
+   1.5 MB, se consulta antes de dar la sección por terminada.
 3. Sin scroll horizontal en la página a 375px, 768px y 1440px.
 4. Tab llega a ambas tarjetas, el estado expandido aparece con foco, y Enter
    navega a la ruta correcta.
