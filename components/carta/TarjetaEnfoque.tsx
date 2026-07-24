@@ -37,7 +37,7 @@ export default function TarjetaEnfoque({
   };
 
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden lg:h-[calc(100svh-25rem)] lg:max-h-160 lg:min-h-72 lg:w-auto">
+    <div className="relative aspect-[2/3] w-full overflow-hidden">
       <Image
         src={producto.imagenDetalle}
         alt={producto.alt}
