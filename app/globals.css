@@ -48,6 +48,19 @@
    BASE — Estilos globales del documento
    ========================================================= */
 
+:root {
+  /* 🍨 CALIBRACIÓN — Alto de las columnas de producto en la vista de carta
+     (/menu/[categoria]), solo desktop. Este es el ÚNICO número para ajustar
+     el tamaño de las tarjetas:
+       · MÁS rem (ej. 16rem)  → tarjetas MÁS BAJAS
+       · MENOS rem (ej. 10rem) → tarjetas MÁS ALTAS
+     El 100dvh es la altura de la pantalla; lo que restas es el espacio para
+     el navbar + los chips + el título + el aire de arriba y abajo.
+     Topes de seguridad (en TarjetaCatalogo/TarjetaEnfoque): `lg:max-h-176`
+     (no más de 44rem) y `lg:min-h-80` (no menos de 20rem). */
+  --carta-columna-h: calc(100dvh - 13rem);
+}
+
 html {
   scroll-behavior: smooth;
 }
