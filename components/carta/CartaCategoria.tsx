@@ -50,10 +50,11 @@ export default function CartaCategoria({
         </h1>
       </div>
 
-      {/* Galería centrada; en desktop las tarjetas se ajustan al alto de la
-          pantalla (ver TarjetaCatalogo/Enfoque) y el grupo queda con padding
-          lateral y vertical para respirar. */}
-      <div className="mx-auto w-full max-w-[1800px] px-3 pt-10 lg:px-8 lg:pt-8">
+      {/* Las columnas son una sección visual independiente: en desktop este
+          bloque ocupa toda la altura del viewport (menos el navbar) y centra
+          las tarjetas, de modo que al llegar a él la galería llena la
+          pantalla por sí sola, aparte de los chips y el título de arriba. */}
+      <div className="mx-auto w-full max-w-[1800px] px-3 pt-10 lg:flex lg:min-h-[calc(100dvh-6rem)] lg:items-center lg:px-8 lg:pt-0">
         {activo ? (
           <GaleriaProductos
             productos={productos}

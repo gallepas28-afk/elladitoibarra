@@ -71,7 +71,7 @@ export default function GaleriaProductos({
       {/* Las tarjetas derivan su alto del viewport (ver Tarjeta*), así que la
           galería completa —incluido el CTA— cabe en una pantalla. El ancho
           sale del aspect 2:3 y el grupo se centra con padding lateral. */}
-      <div className="hidden lg:flex lg:justify-center lg:items-start lg:gap-6">
+      <div className="hidden lg:flex lg:w-full lg:justify-center lg:items-start lg:gap-6">
         <div className="flex flex-col items-center gap-6">
           {izquierda.map((producto) => (
             <TarjetaCatalogo
