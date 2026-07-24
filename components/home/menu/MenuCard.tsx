@@ -22,12 +22,24 @@ export default function MenuCard({ categoria }: { categoria: MenuCategoria }) {
   /* Con movimiento reducido nada se traslada, solo aparece. */
   const entradaX = reducir ? 0 : categoria.desde === "izquierda" ? -80 : 80;
 
+  /* En reposo, cada franja se ancla al extremo opuesto de la otra tarjeta
+     para esquivar la paila 3D centrada entre ambas. Al expandirse (hover o
+     foco), la franja sube al top en las dos tarjetas — para desayunos no
+     cambia nada porque ya vivía ahí; para helados es la que sí se mueve. */
+  const enTop = categoria.posicionFranja === "arriba" || expandida;
+
   return (
     <motion.div
       initial={{ opacity: 0, x: entradaX }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.7, ease: "easeOut" }}
+      /* En móvil (grid de 1 columna) el `order` decide qué tarjeta se ve
+         primero al entrar a la sección; en desktop se resetea porque ahí
+         la posición izquierda/derecha ya la da el orden del array. */
+      className={`${
+        categoria.ordenMobil === 1 ? "order-1" : "order-2"
+      } lg:order-0`}
     >
       <Link
         href={`/menu/${categoria.slug}`}
@@ -49,11 +61,13 @@ export default function MenuCard({ categoria }: { categoria: MenuCategoria }) {
           className="object-cover"
         />
 
-        {/* La columna cambia de justificación; `layout` mide las dos posiciones
-            de la banda y anima la diferencia. Ningún número mágico. */}
+        {/* En reposo, esquiva la paila ancladándose arriba o abajo según
+            `posicionFranja`; al expandirse sube al top (ver `enTop`).
+            `layout` anima tanto ese ascenso como el crecimiento de la
+            franja al revelarse la descripción. */}
         <div
           className={`absolute inset-0 flex flex-col ${
-            expandida ? "justify-start pt-[8%]" : "justify-center"
+            enTop ? "justify-start pt-[10%]" : "justify-end pb-[10%]"
           }`}
         >
           <motion.div
@@ -68,9 +82,16 @@ export default function MenuCard({ categoria }: { categoria: MenuCategoria }) {
               {categoria.titulo}
             </motion.h3>
 
+            {/* El párrafo también lleva `layout`, no solo la franja: así
+                ambos comparten la misma medición FLIP y encogen juntos.
+                Con `popLayout` (probado antes) el párrafo se sacaba del
+                flujo para animarse aparte y quedaba visualmente
+                desprendido de la franja — se veía "flotando" en vez de
+                encoger junto con ella. */}
             <AnimatePresence initial={false}>
               {expandida && (
                 <motion.p
+                  layout
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
