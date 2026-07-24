@@ -8,9 +8,9 @@ export default function Home() {
   return (
     <main className="w-full bg-elladito-main min-h-screen flex flex-col">
       <HeroSection />
+      <Menu />
       <AboutUs />
       <Reviews />
-      <Menu />
       <Contact />
     </main>
   );
