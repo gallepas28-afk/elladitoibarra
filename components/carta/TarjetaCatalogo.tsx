@@ -21,7 +21,7 @@ export default function TarjetaCatalogo({ producto, activo, onVer }: Props) {
       aria-label={
         activo ? `${producto.nombre} seleccionado` : `Ver ${producto.nombre}`
       }
-      className={`relative block aspect-[2/3] w-full overflow-hidden rounded-elladito-md transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-elladito-primary ${
+      className={`relative block aspect-[2/3] w-full overflow-hidden transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-elladito-primary ${
         activo ? "opacity-60" : "cursor-pointer"
       }`}
     >
@@ -44,7 +44,7 @@ export default function TarjetaCatalogo({ producto, activo, onVer }: Props) {
       {/* Pill CTA — afordancia visual; la acción vive en el botón-tarjeta. */}
       <span
         aria-hidden="true"
-        className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-elladito-primary px-6 py-2 font-sans text-sm font-semibold whitespace-nowrap text-elladito-text-light"
+        className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-elladito-primary px-5 py-2 font-sans text-sm font-semibold whitespace-nowrap text-elladito-text-light"
       >
         {activo ? "Seleccionado" : "Ver"}
       </span>

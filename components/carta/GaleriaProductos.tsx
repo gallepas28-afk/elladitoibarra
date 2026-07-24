@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Producto } from "./productos";
 import TarjetaCatalogo from "./TarjetaCatalogo";
 import TarjetaEnfoque from "./TarjetaEnfoque";
@@ -29,17 +21,6 @@ export default function GaleriaProductos({
   onToggleFavorito,
 }: Props) {
   const reducir = useReducedMotion();
-  const galeriaRef = useRef<HTMLDivElement>(null);
-
-  /* Elevador (solo desktop): el sticky garantiza que la tarjeta nunca sale
-     del viewport; esta deriva le añade la sensación de moverse "en su
-     propio elevador" respondiendo al scroll, no al tiempo. */
-  const { scrollYProgress } = useScroll({
-    target: galeriaRef,
-    offset: ["start start", "end end"],
-  });
-  const derivaCruda = useTransform(scrollYProgress, [0, 1], [0, 40]);
-  const deriva = useSpring(derivaCruda, { stiffness: 60, damping: 20 });
 
   /* 1ª, 3ª, 5ª… entrada a la izquierda; 2ª, 4ª… a la derecha. */
   const izquierda = productos.filter((_, i) => i % 2 === 0);
@@ -85,12 +66,11 @@ export default function GaleriaProductos({
         </div>
       </div>
 
-      {/* ===== Desktop: 3 columnas con elevador ===== */}
-      <div
-        ref={galeriaRef}
-        className="hidden lg:grid lg:grid-cols-[1fr_1.15fr_1fr] lg:items-start lg:gap-10"
-      >
-        <div className="flex flex-col gap-10">
+      {/* ===== Desktop: 3 columnas ===== */}
+      {/* Columnas iguales: la tarjeta central mide exactamente lo mismo que
+          las laterales. Gap mínimo para el look de "pared de vitrina". */}
+      <div className="hidden lg:grid lg:grid-cols-3 lg:items-start lg:gap-3">
+        <div className="flex flex-col gap-3">
           {izquierda.map((producto) => (
             <TarjetaCatalogo
               key={producto.id}
@@ -101,13 +81,14 @@ export default function GaleriaProductos({
           ))}
         </div>
 
-        {/* self-start es imprescindible: sin él, el grid estira la celda a
-            la altura de la fila y sticky no tiene recorrido que recorrer. */}
-        <div className="sticky top-6 self-start">
-          <motion.div style={{ y: reducir ? 0 : deriva }}>{enfoque}</motion.div>
-        </div>
+        {/* Sticky mantiene la tarjeta (y su CTA) a la vista mientras el
+            usuario recorre catálogos largos — el objetivo del brief. En
+            reposo queda alineada al top de las laterales. `self-start`
+            es imprescindible: sin él, el grid estira la celda a la altura
+            de la fila y el sticky no tendría recorrido. */}
+        <div className="sticky top-6 self-start">{enfoque}</div>
 
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-3">
           {derecha.map((producto) => (
             <TarjetaCatalogo
               key={producto.id}

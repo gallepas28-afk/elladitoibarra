@@ -47,7 +47,9 @@ export default function CartaCategoria({
         </h1>
       </div>
 
-      <div className="mx-auto w-full max-w-330 px-6 pt-10 lg:px-14 lg:pt-14">
+      {/* Padding lateral mínimo: la galería rompe el max-w del contenido y
+          va casi de borde a borde, para que las fotos manden. */}
+      <div className="mx-auto w-full max-w-[1800px] px-3 pt-10 lg:px-4 lg:pt-14">
         {activo ? (
           <GaleriaProductos
             productos={productos}

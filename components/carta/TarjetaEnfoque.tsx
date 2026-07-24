@@ -37,38 +37,41 @@ export default function TarjetaEnfoque({
   };
 
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-elladito-md">
+    <div className="relative aspect-[2/3] w-full overflow-hidden">
       <Image
         src={producto.imagenDetalle}
         alt={producto.alt}
         fill
-        sizes="(max-width: 1024px) 90vw, 35vw"
+        sizes="(max-width: 1024px) 90vw, 33vw"
         className="object-cover"
       />
 
       {/* Cabecera de valor: nombre + copy a la izquierda, precio anclado
-          a la derecha. Mismo glass que las tarjetas del home. */}
-      <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-elladito-text-main/70 px-5 py-4 backdrop-blur-sm">
+          a la derecha. Escala alineada a la tarjeta lateral (el nombre usa
+          el mismo tamaño), para que la central se sienta de la misma familia
+          y no desproporcionada. */}
+      <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-elladito-text-main/70 px-4 py-3 backdrop-blur-sm">
         <div>
-          <h2 className="font-serif text-2xl text-elladito-text-light lg:text-3xl">
+          <h2 className="font-serif text-lg text-elladito-text-light lg:text-xl">
             {producto.nombre}
           </h2>
-          <p className="mt-1 font-sans text-sm text-elladito-text-light/90 lg:text-base">
+          <p className="mt-1 font-sans text-xs text-elladito-text-light/90 lg:text-sm">
             {producto.copy}
           </p>
         </div>
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-elladito-primary font-sans text-sm font-bold text-elladito-text-light lg:h-16 lg:w-16 lg:text-base">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elladito-primary font-sans text-xs font-bold text-elladito-text-light lg:h-12 lg:w-12">
           {producto.precio}
         </span>
       </div>
 
-      {/* Pie de acción: Agregar (visual, sin carrito) + favorito. */}
-      <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-elladito-text-main/70 px-5 py-4 backdrop-blur-sm">
+      {/* Pie de acción: Agregar (visual, sin carrito) + favorito. Mismo peso
+          visual de píldora que el CTA "Ver" de las laterales. */}
+      <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-elladito-text-main/70 px-4 py-3 backdrop-blur-sm">
         <motion.button
           type="button"
           onClick={manejarAgregar}
           whileTap={reducir ? undefined : { scale: 0.96 }}
-          className="flex-1 cursor-pointer rounded-full bg-elladito-primary px-6 py-3 text-center font-sans text-sm font-semibold text-elladito-text-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-elladito-text-light lg:text-base"
+          className="flex-1 cursor-pointer rounded-full bg-elladito-primary px-5 py-2 text-center font-sans text-sm font-semibold text-elladito-text-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-elladito-text-light"
         >
           {agregado ? "✓ Agregado" : "Agregar"}
         </motion.button>
@@ -79,12 +82,12 @@ export default function TarjetaEnfoque({
           aria-pressed={favorito}
           aria-label={`Guardar ${producto.nombre} en favoritos`}
           whileTap={reducir ? undefined : { scale: 0.85 }}
-          className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-elladito-ink text-elladito-text-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-elladito-primary"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-elladito-ink text-elladito-text-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-elladito-primary"
         >
           {favorito ? (
-            <IoHeart className="h-6 w-6" />
+            <IoHeart className="h-5 w-5" />
           ) : (
-            <IoHeartOutline className="h-6 w-6" />
+            <IoHeartOutline className="h-5 w-5" />
           )}
         </motion.button>
       </div>
