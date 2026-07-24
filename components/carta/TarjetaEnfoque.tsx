@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { IoHeart, IoHeartOutline } from "react-icons/io5";
 import type { Producto } from "./productos";
@@ -22,6 +22,7 @@ export default function TarjetaEnfoque({
 }: Props) {
   const [agregado, setAgregado] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reducir = useReducedMotion();
 
   useEffect(() => {
     return () => {
@@ -66,7 +67,7 @@ export default function TarjetaEnfoque({
         <motion.button
           type="button"
           onClick={manejarAgregar}
-          whileTap={{ scale: 0.96 }}
+          whileTap={reducir ? undefined : { scale: 0.96 }}
           className="flex-1 cursor-pointer rounded-full bg-elladito-primary px-6 py-3 text-center font-sans text-sm font-semibold text-elladito-text-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-elladito-text-light lg:text-base"
         >
           {agregado ? "✓ Agregado" : "Agregar"}
@@ -77,7 +78,7 @@ export default function TarjetaEnfoque({
           onClick={() => onToggleFavorito(producto.id)}
           aria-pressed={favorito}
           aria-label={`Guardar ${producto.nombre} en favoritos`}
-          whileTap={{ scale: 0.85 }}
+          whileTap={reducir ? undefined : { scale: 0.85 }}
           className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-elladito-ink text-elladito-text-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-elladito-primary"
         >
           {favorito ? (

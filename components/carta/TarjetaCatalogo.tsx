@@ -14,8 +14,10 @@ export default function TarjetaCatalogo({ producto, activo, onVer }: Props) {
   return (
     <button
       type="button"
-      onClick={() => onVer(producto.id)}
-      disabled={activo}
+      onClick={() => {
+        if (!activo) onVer(producto.id);
+      }}
+      aria-disabled={activo}
       aria-label={
         activo ? `${producto.nombre} seleccionado` : `Ver ${producto.nombre}`
       }

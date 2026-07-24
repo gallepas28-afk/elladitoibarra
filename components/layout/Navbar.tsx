@@ -18,7 +18,7 @@ export default function Navbar() {
   /* En la vista de carta (/menu/*) el header viaja con el scroll: esa vista
      es oscura, tiene su propia navegación por chips y un navbar blanco fijo
      rompería la atmósfera. En el resto del sitio sigue sticky. */
-  const enCarta = pathname.startsWith("/menu");
+  const enCarta = pathname === "/menu" || pathname.startsWith("/menu/");
 
   /* Cierra con Escape y bloquea el scroll del fondo mientras el panel
      está abierto, para que el gesto solo afecte al menú. */
