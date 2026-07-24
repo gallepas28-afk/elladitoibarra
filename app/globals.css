@@ -21,6 +21,10 @@
   --color-elladito-text-muted: #6B655E; /* Texto secundario / descripciones */
   --color-elladito-text-light: #FEFEFE; /* Texto sobre superficies de color */
 
+  /* 🍫 VISTA DE CARTA (/menu/[categoria]) */
+  --color-elladito-dark-brown: #1C0C04; /* Fondo chocolate profundo de la carta */
+  --color-elladito-ink:        #080D11; /* Banner divisor y botón de favorito */
+
   /* 📐 BORDER RADIUS (enfoque suave) */
   --radius-elladito-sm: 8px;
   --radius-elladito-md: 16px;

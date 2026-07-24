@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IoClose, IoMenu } from "react-icons/io5";
 
@@ -13,6 +14,11 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  /* En la vista de carta (/menu/*) el header viaja con el scroll: esa vista
+     es oscura, tiene su propia navegación por chips y un navbar blanco fijo
+     rompería la atmósfera. En el resto del sitio sigue sticky. */
+  const enCarta = pathname.startsWith("/menu");
 
   /* Cierra con Escape y bloquea el scroll del fondo mientras el panel
      está abierto, para que el gesto solo afecte al menú. */
@@ -34,7 +40,11 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 h-24 w-full bg-elladito-main">
+    <header
+      className={`${
+        enCarta ? "relative" : "sticky top-0"
+      } z-50 h-24 w-full bg-elladito-main`}
+    >
       <nav className="mx-auto flex h-full w-full max-w-330 items-center justify-between px-6 lg:px-14">
         <a href="#hero" aria-label="El Ladito de Ibarra — inicio">
           <Image
