@@ -186,10 +186,19 @@ donde `activa` es el estado de hover/focus y `esDesktop` viene de
 para que el cambio de breakpoint o una rotación de pantalla se reflejen sin
 recargar. No se usa *user agent*.
 
-`esDesktop` arranca en `false` (en el servidor no hay `window`), así que el
-primer render — y el HTML que llega por SSR — es el estado expandido. Es la
-opción correcta: si el JS tarda o falla, la tarjeta se ve completa con su CTA
-en vez de quedarse a medias.
+**`esDesktop` arranca en `true`**, y la corrección se aplica en un
+*layout effect* (antes del primer pintado), no en un `useEffect`.
+
+El servidor no conoce el ancho de pantalla, así que hay que elegir un supuesto.
+Suponer *desktop* hace que el HTML de SSR sea el estado **colapsado**, que es
+el correcto para quien tiene hover. El supuesto contrario introduce un defecto
+visible: la tarjeta se hidrataría expandida y se colaparía sola, y como la
+descripción entra y sale con `AnimatePresence`, ese colapso **se animaría** —
+un parpadeo de ~250 ms en cada carga de escritorio.
+
+El costo es el caso sin JavaScript, donde se ve foto y título pero no la
+descripción ni el pill. Es aceptable: la tarjeta entera es un `<Link>` con
+`aria-label`, así que sigue navegando, y el pill es `aria-hidden` decorativo.
 
 ## Entrada por scroll
 
