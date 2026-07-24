@@ -37,6 +37,7 @@ export default function GaleriaProductos({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: reducir ? 0 : -12 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
+        className="lg:flex lg:justify-center"
       >
         <TarjetaEnfoque
           producto={activo}
@@ -66,11 +67,12 @@ export default function GaleriaProductos({
         </div>
       </div>
 
-      {/* ===== Desktop: 3 columnas ===== */}
-      {/* Columnas iguales: la tarjeta central mide exactamente lo mismo que
-          las laterales. Gap mínimo para el look de "pared de vitrina". */}
-      <div className="hidden lg:grid lg:grid-cols-3 lg:items-start lg:gap-3">
-        <div className="flex flex-col gap-3">
+      {/* ===== Desktop: 3 columnas centradas ===== */}
+      {/* Las tarjetas derivan su ancho del alto (fit a la pantalla), así que
+          las columnas se ajustan a ese ancho y el grupo se centra. Todas
+          miden exactamente igual. */}
+      <div className="hidden lg:flex lg:justify-center lg:items-start lg:gap-3">
+        <div className="flex flex-col items-center gap-3">
           {izquierda.map((producto) => (
             <TarjetaCatalogo
               key={producto.id}
@@ -88,7 +90,7 @@ export default function GaleriaProductos({
             de la fila y el sticky no tendría recorrido. */}
         <div className="sticky top-6 self-start">{enfoque}</div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col items-center gap-3">
           {derecha.map((producto) => (
             <TarjetaCatalogo
               key={producto.id}

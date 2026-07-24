@@ -34,22 +34,25 @@ export default function CartaCategoria({
 
   const activo = productos.find((p) => p.id === activoId) ?? null;
 
+  /* min-h descuenta la altura del navbar (h-24 = 6rem): en esta ruta el
+     navbar no es sticky, así que sin el descuento navbar + main superan el
+     viewport y aparece un scroll fantasma. */
   return (
-    <main className="min-h-dvh w-full bg-elladito-dark-brown pb-20">
-      <div className="mx-auto w-full max-w-330 px-6 pt-8 lg:px-14">
+    <main className="min-h-[calc(100dvh-6rem)] w-full bg-elladito-dark-brown pb-20 lg:pb-8">
+      <div className="mx-auto w-full max-w-330 px-6 pt-8 lg:px-14 lg:pt-6">
         <ChipsCategorias activa={categoria.slug} />
       </div>
 
       {/* Banner divisor: borde a borde, fuera del max-w del contenido. */}
-      <div className="mt-6 w-full bg-elladito-ink py-4 lg:mt-8 lg:py-5">
+      <div className="mt-6 w-full bg-elladito-ink py-4 lg:mt-6 lg:py-4">
         <h1 className="text-center font-serif text-2xl text-elladito-text-light lg:text-4xl">
           {categoria.titulo}
         </h1>
       </div>
 
-      {/* Padding lateral mínimo: la galería rompe el max-w del contenido y
-          va casi de borde a borde, para que las fotos manden. */}
-      <div className="mx-auto w-full max-w-[1800px] px-3 pt-10 lg:px-4 lg:pt-14">
+      {/* Galería centrada con padding lateral sutil; en desktop las tarjetas
+          se ajustan al alto de la pantalla (ver TarjetaCatalogo/Enfoque). */}
+      <div className="mx-auto w-full max-w-[1800px] px-3 pt-10 lg:px-4 lg:pt-6">
         {activo ? (
           <GaleriaProductos
             productos={productos}
