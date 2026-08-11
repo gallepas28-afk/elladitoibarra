@@ -58,7 +58,7 @@
      el navbar + los chips + el título + el aire de arriba y abajo.
      Topes de seguridad (en TarjetaCatalogo/TarjetaEnfoque): `lg:max-h-176`
      (no más de 44rem) y `lg:min-h-80` (no menos de 20rem). */
-  --carta-columna-h: calc(100dvh - 13rem);
+  --carta-columna-h: calc(100dvh - 2rem);
 }
 
 html {
