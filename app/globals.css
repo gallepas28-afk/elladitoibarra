@@ -17,8 +17,9 @@
   --color-elladito-accent:    #F29201; /* Color de énfasis / insignias */
 
   /* 🍫 MARRÓN DE MARCA — muestreado del badge del logo (logo.avif),
-     para que el arco del navbar móvil se funda con el logotipo */
-  --color-elladito-dark-brown: #140E0B;
+     para que el arco del navbar móvil se funda con el logotipo.
+     Distinto de dark-brown (fondo de la carta): son dos usos. */
+  --color-elladito-logo-brown: #140E0B;
 
   /* 🎬 FONDO DE ESTUDIO de los videos del hero — rellena el hueco
      sobre el video cuando el encuadre se asienta hacia el bottom */

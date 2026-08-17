@@ -53,7 +53,7 @@ export default function Navbar() {
       <div className="relative h-[min(46vw,225px)] w-full overflow-x-clip lg:hidden">
         {/* Domo estirado: más ancho que el viewport y menos alto, para que
             la curvatura sea suave y no invada al producto en video. */}
-        <div className="absolute left-1/2 top-0 h-[min(36vw,175px)] w-[115vw] -translate-x-1/2 rounded-b-[50%_100%] bg-elladito-dark-brown" />
+        <div className="absolute left-1/2 top-0 h-[min(36vw,175px)] w-[115vw] -translate-x-1/2 rounded-b-[50%_100%] bg-elladito-logo-brown" />
 
         <button
           type="button"
