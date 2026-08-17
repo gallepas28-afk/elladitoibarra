@@ -139,23 +139,20 @@ export default function HeroSection() {
             <HeroVideo videoUrl={activeVideo} label={featured.alt} />
           </div>
 
+          {/* Carrusel flotante — solo móvil, anclado al pie del escenario.
+              Tamaño fluido: 4 cards completas + media asomada como señal
+              de scroll — (100vw − padding lateral − gaps) / 4.5 visibles,
+              con tope de 6rem para pantallas anchas. */}
+          <ProductStrip
+            active={active}
+            onSelect={setActive}
+            className="absolute inset-x-0 bottom-5 z-20 gap-3 px-5 lg:hidden"
+            tileClassName="w-[min(calc((100vw-4.25rem)/4.4),6rem)]"
+          />
         </div>
 
-        {/* Carrusel flotante — solo móvil. Vive en el flujo entre el
-            escenario y el copy, montado sobre la línea de unión por su
-            margen negativo (siempre la mitad exacta del tile).
-            Tamaño fluido: 4 cards completas + media asomada como señal
-            de scroll — (100vw − padding lateral − gaps) / 4.5 visibles,
-            con tope de 6rem para pantallas anchas. */}
-        <ProductStrip
-          active={active}
-          onSelect={setActive}
-          className="relative z-20 -mt-[min(calc((100vw-4.25rem)/8.8),3rem)] gap-3 px-5 lg:hidden"
-          tileClassName="w-[min(calc((100vw-4.25rem)/4.4),6rem)]"
-        />
-
         {/* ============ COPY ============ móvil: bajo el fold */}
-        <div className="px-6 py-10 text-center lg:order-1 lg:px-0 lg:py-0 lg:text-left">
+        <div className="px-6 py-14 text-center lg:order-1 lg:px-0 lg:py-0 lg:text-left">
           <p className="mb-4 font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-elladito-primary lg:mb-6 lg:text-xs lg:tracking-[0.32em]">
             Heladería · Cafetería
           </p>
