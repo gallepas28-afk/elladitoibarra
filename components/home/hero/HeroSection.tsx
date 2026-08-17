@@ -1,99 +1,58 @@
 "use client";
 
 import Image from "next/image";
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { IoIceCream } from "react-icons/io5";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import HeroVideo from "./HeroVideo";
 import { products } from "./products";
-
-const HeroModelViewer = dynamic(() => import("./HeroModelViewer"), {
-  ssr: false,
-});
 
 /** Tiempo que cada producto permanece como protagonista. */
 const DISPLAY_MS = 10_000;
-/** Duración del crossfade entre protagonistas. */
-const FADE_MS = 300;
 
-/* Modelo por defecto que mantiene el Canvas estable cuando el
-   producto activo no tiene .glb (el visor queda oculto). */
-const DEFAULT_MODEL = products.find((p) => p.model)?.model ?? "";
+/* Video por defecto cuando un producto aún no tiene el suyo. */
+const DEFAULT_VIDEO = products.find((p) => p.video)?.video ?? "";
 
-/* Spinner de carga: anillo giratorio con un icono de helado al centro. */
-function IceCreamSpinner() {
-  return (
-    <span className="relative flex h-20 w-20 items-center justify-center md:h-24 md:w-24">
-      <span className="absolute inset-0 animate-spin rounded-full border-4 border-elladito-text-light/30 border-t-elladito-text-light" />
-      <IoIceCream
-        aria-hidden="true"
-        className="h-9 w-9 text-elladito-text-light md:h-11 md:w-11"
-      />
-    </span>
+/* Breakpoint del escenario: bajo lg el video es vertical a pantalla
+   completa; desde lg vive en el medallón circular (video horizontal). */
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+function suscribirDesktop(onChange: () => void) {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function useEsDesktop() {
+  return useSyncExternalStore(
+    suscribirDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    /* En SSR se asume móvil; en desktop el buffer del video hace el
+       crossfade hacia la variante horizontal tras hidratar. */
+    () => false,
   );
 }
 
-export default function HeroSection() {
-  /* Arranca en el primer producto del catálogo (products[0]). */
-  const [active, setActive] = useState(0);
-  /* `displayed` va detrás de `active` durante el fade-out;
-     mientras difieren, el protagonista está en transición. */
-  const [displayed, setDisplayed] = useState(0);
-  const transitioning = active !== displayed;
+/* Carrusel de productos. Se instancia dos veces (flotante sobre el video
+   en móvil, franja al pie en desktop) — cada instancia centra por su
+   cuenta el tile activo sin afectar el scroll vertical de la página. */
+function ProductStrip({
+  active,
+  onSelect,
+  className,
+  tileClassName,
+}: {
+  active: number;
+  onSelect: (index: number) => void;
+  className: string;
+  tileClassName: string;
+}) {
   const stripRef = useRef<HTMLDivElement>(null);
 
-  /* URL del último modelo 3D que terminó de cargar — mientras el
-     modelo del producto mostrado no coincida, se ve el spinner. */
-  const [readyModel, setReadyModel] = useState<string | null>(null);
-  const handleModelReady = useCallback((url: string) => {
-    setReadyModel(url);
-  }, []);
-
-  /* Temporizador pausable que conserva el tiempo restante. */
-  const deadlineRef = useRef(0);
-  const remainingRef = useRef(DISPLAY_MS);
-  const pausedRef = useRef(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const advance = useCallback(() => {
-    setActive((current) => (current + 1) % products.length);
-  }, []);
-
-  useEffect(() => {
-    remainingRef.current = DISPLAY_MS;
-    if (pausedRef.current) return;
-    deadlineRef.current = Date.now() + DISPLAY_MS;
-    timerRef.current = setTimeout(advance, DISPLAY_MS);
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [active, advance]);
-
-  const pauseCarousel = useCallback(() => {
-    if (pausedRef.current) return;
-    pausedRef.current = true;
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    remainingRef.current = Math.max(0, deadlineRef.current - Date.now());
-  }, []);
-
-  const resumeCarousel = useCallback(() => {
-    if (!pausedRef.current) return;
-    pausedRef.current = false;
-    deadlineRef.current = Date.now() + remainingRef.current;
-    timerRef.current = setTimeout(advance, remainingRef.current);
-  }, [advance]);
-
-  /* Crossfade: fade-out → swap de protagonista → fade-in. */
-  useEffect(() => {
-    if (active === displayed) return;
-    const id = setTimeout(() => setDisplayed(active), FADE_MS);
-    return () => clearTimeout(id);
-  }, [active, displayed]);
-
-  /* Desplaza la franja para mantener el producto activo a la vista,
-     sin afectar el scroll vertical de la página. */
   useEffect(() => {
     const strip = stripRef.current;
     const tile = strip?.children[active] as HTMLElement | undefined;
@@ -104,32 +63,101 @@ export default function HeroSection() {
     });
   }, [active]);
 
-  const featured = products[displayed];
-  /* URL del modelo del protagonista (o el por defecto si no tuviera). */
-  const activeModel = featured.model ?? DEFAULT_MODEL;
-  /* El 3D se vuelve interactivo en cuanto su modelo específico terminó
-     de cargar; hasta entonces se ve el spinner de helado. */
-  const modelVisible = readyModel === activeModel;
-  /* Solo se precarga el modelo del siguiente producto en la secuencia
-     (no todo el catálogo) — ver HeroModelViewer.usePreloadOnIdle. */
-  const nextModel = products[(active + 1) % products.length].model;
+  return (
+    <div
+      ref={stripRef}
+      className={`flex items-end overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden ${className}`}
+    >
+      {products.map((product, index) => (
+        <button
+          key={product.image}
+          type="button"
+          onClick={() => onSelect(index)}
+          aria-label={`Ver ${product.alt}`}
+          aria-pressed={index === active}
+          className={`relative aspect-square shrink-0 cursor-pointer overflow-hidden rounded-elladito-md ${tileClassName} ${product.background}`}
+        >
+          <Image
+            src={product.image}
+            alt={product.alt}
+            fill
+            sizes="(max-width: 1024px) 30vw, 16vw"
+            className="object-contain p-[8%]"
+          />
+          <div
+            className={`absolute inset-0 bg-elladito-text-main transition-opacity duration-500 ${
+              index === active ? "opacity-0" : "opacity-45"
+            }`}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function HeroSection() {
+  /* Arranca en el primer producto del catálogo (products[0]). */
+  const [active, setActive] = useState(0);
+
+  const advance = useCallback(() => {
+    setActive((current) => (current + 1) % products.length);
+  }, []);
+
+  /* El carrusel avanza solo; la duración del video (10s) coincide con
+     DISPLAY_MS, así cada producto completa una vuelta antes de ceder. */
+  useEffect(() => {
+    const id = setTimeout(advance, DISPLAY_MS);
+    return () => clearTimeout(id);
+  }, [active, advance]);
+
+  const esDesktop = useEsDesktop();
+  const featured = products[active];
+  /* Móvil prioriza la variante vertical 9:16; desktop la horizontal. */
+  const activeVideo =
+    (esDesktop
+      ? featured.video
+      : (featured.videoPortrait ?? featured.video)) ?? DEFAULT_VIDEO;
 
   return (
     <section
       id="hero"
-      className="flex min-h-[calc(100dvh-6rem)] w-full flex-col justify-center gap-6 py-6 lg:h-[calc(100dvh-6rem)] lg:justify-start lg:gap-0 lg:overflow-hidden lg:py-0"
+      className="w-full lg:flex lg:h-[calc(100dvh-6rem)] lg:flex-col lg:overflow-hidden"
     >
-      {/* Eyebrow — en móvil encabeza la sección */}
-      <p className="order-1 px-6 text-center font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-elladito-primary lg:hidden">
-        Heladería · Cafetería · Tradición
-      </p>
+      <div className="lg:mx-auto lg:grid lg:min-h-0 lg:w-full lg:max-w-330 lg:flex-1 lg:grid-cols-[1.05fr_0.95fr] lg:content-center lg:items-center lg:gap-12 lg:px-14">
+        {/* ============ ESCENARIO ============
+            Móvil: el video toma la pantalla completa y se desliza por
+            detrás del semicírculo del navbar (margen negativo igual al
+            alto del domo). El carrusel flota sobre el video.
+            Desktop: el mismo video vive en el medallón circular. */}
+        <div className="relative -mt-[min(46vw,225px)] h-svh w-full overflow-hidden bg-elladito-studio lg:order-2 lg:mt-0 lg:flex lg:h-auto lg:w-auto lg:items-center lg:justify-center lg:overflow-visible lg:bg-transparent">
+          {/* El video se asienta hacia el bottom: baja ~18% de pantalla
+              para que el producto quede en la mitad inferior, con el
+              carrusel superpuesto. El hueco superior lo pinta el fondo
+              estudio del escenario y lo corona el domo; el sobrante
+              inferior se recorta con el overflow del escenario. */}
+          <div className="absolute inset-x-0 top-[10svh] h-svh lg:relative lg:inset-auto lg:top-auto lg:h-[clamp(240px,44vh,480px)] lg:w-[clamp(240px,44vh,480px)] lg:shrink-0 lg:overflow-hidden lg:rounded-full lg:border-8 lg:border-elladito-primary lg:shadow-elladito-lg lg:shadow-elladito-primary/30">
+            <HeroVideo videoUrl={activeVideo} label={featured.alt} />
+          </div>
 
-      {/* `contents` en móvil deja que el copy y el modelo se ordenen junto
-          a la franja; desde lg vuelve a ser la grilla de dos columnas. */}
-      <div className="contents lg:mx-auto lg:grid lg:min-h-0 lg:w-full lg:max-w-330 lg:flex-1 lg:grid-cols-[1.05fr_0.95fr] lg:content-center lg:items-center lg:gap-12 lg:px-14">
-        <div className="order-4 px-6 text-center lg:order-0 lg:px-0 lg:text-left">
-          <p className="mb-6 hidden font-sans text-xs font-semibold uppercase tracking-[0.32em] text-elladito-primary lg:block">
-            Heladería · Cafetería · Tradición
+        </div>
+
+        {/* Carrusel flotante — solo móvil. Vive en el flujo entre el
+            escenario y el copy, montado sobre la línea de unión por su
+            margen negativo (siempre la mitad exacta del tile).
+            Tamaño fluido: 4 cards completas + media asomada como señal
+            de scroll — (100vw − padding lateral − gaps) / 4.5 visibles,
+            con tope de 6rem para pantallas anchas. */}
+        <ProductStrip
+          active={active}
+          onSelect={setActive}
+          className="relative z-20 -mt-[min(calc((100vw-4.25rem)/8.8),3rem)] gap-3 px-5 lg:hidden"
+          tileClassName="w-[min(calc((100vw-4.25rem)/4.4),6rem)]"
+        />
+
+        {/* ============ COPY ============ móvil: bajo el fold */}
+        <div className="px-6 py-10 text-center lg:order-1 lg:px-0 lg:py-0 lg:text-left">
+          <p className="mb-4 font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-elladito-primary lg:mb-6 lg:text-xs lg:tracking-[0.32em]">
+            Heladería · Cafetería
           </p>
           <h1 className="mx-auto max-w-150 font-serif text-[clamp(1.75rem,7vw,2rem)] leading-[1.22] text-pretty text-elladito-text-main lg:mx-0 lg:text-[clamp(2rem,4.8vh+0.5rem,3.375rem)]">
             El auténtico{" "}
@@ -145,73 +173,15 @@ export default function HeroSection() {
             </a>
           </div>
         </div>
-
-        {/* pb en móvil: deja respirar la sombra del círculo para que no
-            choque visualmente con la franja de productos. */}
-        <div className="order-2 flex items-center justify-center pb-8 lg:order-0 lg:pb-0">
-          <div className="relative flex h-[min(68vw,310px)] w-[min(68vw,310px)] shrink-0 items-center justify-center rounded-full bg-elladito-primary shadow-elladito-lg shadow-elladito-primary/30 lg:h-[clamp(240px,44vh,480px)] lg:w-[clamp(240px,44vh,480px)]">
-            {/* Capa protagonista con crossfade */}
-            <div
-              className={`absolute -inset-[16%] transition-opacity duration-300 ${
-                transitioning ? "opacity-0" : "opacity-100"
-              }`}
-            >
-              {/* Visor 3D siempre montado y accesible: sin capas encima
-                  que capturen el puntero, se puede arrastrar libremente. */}
-              <div className="absolute inset-0">
-                {DEFAULT_MODEL && (
-                  <HeroModelViewer
-                    modelUrl={activeModel}
-                    preloadUrl={nextModel}
-                    onModelReady={handleModelReady}
-                    onInteractionStart={pauseCarousel}
-                    onInteractionEnd={resumeCarousel}
-                  />
-                )}
-              </div>
-              {/* Spinner de helado mientras el modelo activo carga.
-                  pointer-events-none para no bloquear el arrastre del 3D. */}
-              <div
-                className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
-                  modelVisible ? "opacity-0" : "opacity-100"
-                }`}
-              >
-                <IceCreamSpinner />
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* Franja carrusel de productos */}
-      <div
-        ref={stripRef}
-        className="order-3 flex w-full items-end gap-2.5 overflow-x-auto px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:order-0 lg:gap-4 lg:px-10 lg:pb-8"
-      >
-        {products.map((product, index) => (
-          <button
-            key={product.image}
-            type="button"
-            onClick={() => setActive(index)}
-            aria-label={`Ver ${product.alt}`}
-            aria-pressed={index === active}
-            className={`relative aspect-square w-20 shrink-0 cursor-pointer overflow-hidden rounded-elladito-md sm:w-24 lg:max-h-[19dvh] lg:w-[calc((100%-5rem)/6)] ${product.background}`}
-          >
-            <Image
-              src={product.image}
-              alt={product.alt}
-              fill
-              sizes="(max-width: 1024px) 30vw, 16vw"
-              className="object-contain p-[8%]"
-            />
-            <div
-              className={`absolute inset-0 bg-elladito-text-main transition-opacity duration-500 ${
-                index === active ? "opacity-0" : "opacity-45"
-              }`}
-            />
-          </button>
-        ))}
-      </div>
+      {/* Franja carrusel al pie — solo desktop */}
+      <ProductStrip
+        active={active}
+        onSelect={setActive}
+        className="hidden w-full gap-4 px-10 pb-8 lg:flex"
+        tileClassName="max-h-[19dvh] w-[calc((100%-5rem)/6)]"
+      />
     </section>
   );
 }

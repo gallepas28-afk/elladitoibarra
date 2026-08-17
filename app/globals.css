@@ -16,6 +16,14 @@
   --color-elladito-secondary: #EDD9B3; /* Acento / estado hover */
   --color-elladito-accent:    #F29201; /* Color de énfasis / insignias */
 
+  /* 🍫 MARRÓN DE MARCA — muestreado del badge del logo (logo.avif),
+     para que el arco del navbar móvil se funda con el logotipo */
+  --color-elladito-dark-brown: #140E0B;
+
+  /* 🎬 FONDO DE ESTUDIO de los videos del hero — rellena el hueco
+     sobre el video cuando el encuadre se asienta hacia el bottom */
+  --color-elladito-studio: #EDEAE7;
+
   /* 📄 TIPOGRAFÍA (colores de texto) */
   --color-elladito-text-main:  #211E1B; /* Texto principal oscuro */
   --color-elladito-text-muted: #6B655E; /* Texto secundario / descripciones */

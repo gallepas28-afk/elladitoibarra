@@ -6,27 +6,35 @@ export type HeroProduct = {
   background: string;
   /** Ruta al modelo 3D (.glb). Si existe, el protagonista se muestra en 3D. */
   model?: string;
+  /** Video del producto girando; protagoniza el Hero en la variante video. */
+  video?: string;
+  /** Variante vertical (9:16) del video, para el escenario móvil. */
+  videoPortrait?: string;
 };
 
 /* Productos del carrusel del Hero — el activo protagoniza el círculo de marca. */
 export const products: HeroProduct[] = [
  
   {
-    image: "/home/hero/producto2.png",
-    alt: "Cono de chocolate y mango",
+    image: "/home/hero/p_maracuya.png",
+    alt: "Cono de maracuya",
     width: 413,
     height: 620,
     background: "bg-elladito-primary",
     model: "/home/hero/producto2.glb",
+    video: "/videos/01_maracuya.mp4",
+    videoPortrait: "/videos/01_maracuya.mp4",
   },
   
   {
-    image: "/home/hero/producto3.png",
-    alt: "Canasta de barquillo con mora y mango",
+    image: "/home/hero/p_fresa.png",
+    alt: "Cono de fresa",
     width: 772,
     height: 811,
     background: "bg-elladito-secondary",
     model: "/home/hero/producto3.glb",
+    video: "/videos/02_fresa.mp4",
+    videoPortrait: "/videos/02_fresa.mp4",
   },
    {
     image: "/home/hero/producto4.png",
@@ -35,6 +43,8 @@ export const products: HeroProduct[] = [
     height: 653,
     background: "bg-elladito-primary",
     model: "/home/hero/producto4.glb",
+    video: "/videos/01_maracuya.mp4",
+    videoPortrait: "/videos/01_maracuya.mp4",
   },
   {
     image: "/home/hero/producto5.png",
@@ -43,6 +53,8 @@ export const products: HeroProduct[] = [
     height: 982,
     background: "bg-elladito-secondary",
     model: "/home/hero/producto5.glb",
+    video: "/videos/01_maracuya.mp4",
+    videoPortrait: "/videos/01_maracuya.mp4",
   },
   {
     image: "/home/hero/producto1.png",
@@ -51,6 +63,8 @@ export const products: HeroProduct[] = [
     height: 785,
     background: "bg-elladito-primary",
     model: "/home/hero/producto1.glb",
+    video: "/videos/01_maracuya.mp4",
+    videoPortrait: "/videos/01_maracuya.mp4",
   },
   {
     image: "/home/hero/producto6.png",
@@ -59,6 +73,8 @@ export const products: HeroProduct[] = [
     height: 598,
     background: "bg-elladito-secondary",
     model: "/home/hero/producto6.glb",
+    video: "/videos/01_maracuya.mp4",
+    videoPortrait: "/videos/01_maracuya.mp4",
   },
   {
     image: "/home/hero/producto7.png",
@@ -67,5 +83,7 @@ export const products: HeroProduct[] = [
     height: 768,
     background: "bg-elladito-primary",
     model: "/home/hero/producto7.glb",
+    video: "/videos/01_maracuya.mp4",
+    videoPortrait: "/videos/01_maracuya.mp4",
   },
 ];

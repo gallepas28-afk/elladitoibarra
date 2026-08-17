@@ -17,7 +17,7 @@ export default function Navbar() {
   const pathname = usePathname();
   /* En la vista de carta (/menu/*) el header viaja con el scroll: esa vista
      es oscura, tiene su propia navegación por chips y un navbar blanco fijo
-     rompería la atmósfera. En el resto del sitio sigue sticky. */
+     rompería la atmósfera. En el resto del sitio sigue sticky (desktop). */
   const enCarta = pathname === "/menu" || pathname.startsWith("/menu/");
 
   /* Cierra con Escape y bloquea el scroll del fondo mientras el panel
@@ -41,24 +41,61 @@ export default function Navbar() {
 
   return (
     <header
-      className={`${
-        enCarta ? "relative" : "sticky top-0"
-      } z-50 h-24 w-full bg-elladito-main`}
+      className={`relative z-50 w-full bg-transparent lg:bg-elladito-main ${
+        enCarta ? "" : "lg:sticky lg:top-0"
+      }`}
     >
-      <nav className="mx-auto flex h-full w-full max-w-330 items-center justify-between px-6 lg:px-14">
+      {/* ============ MÓVIL: semicírculo de marca ============
+          Medio disco perfecto: su diámetro es el ancho de la pantalla
+          (alto = 50vw) y las esquinas superiores quedan libres. La
+          hamburguesa en primary corona el domo y el logo se monta sobre
+          la curva — su badge se funde con el marrón muestreado. */}
+      <div className="relative h-[min(46vw,225px)] w-full overflow-x-clip lg:hidden">
+        {/* Domo estirado: más ancho que el viewport y menos alto, para que
+            la curvatura sea suave y no invada al producto en video. */}
+        <div className="absolute left-1/2 top-0 h-[min(36vw,175px)] w-[115vw] -translate-x-1/2 rounded-b-[50%_100%] bg-elladito-dark-brown" />
+
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Abrir menú"
+          aria-expanded={open}
+          aria-controls="menu-movil"
+          className="absolute left-1/2 top-1.5 z-10 -translate-x-1/2 cursor-pointer p-2 text-elladito-primary transition-colors hover:text-elladito-secondary"
+        >
+          <IoMenu className="h-8 w-8" />
+        </button>
+
+        <a
+          href="#hero"
+          aria-label="El Ladito de Ibarra — inicio"
+          className="absolute left-1/2 top-[min(13vw,64px)] z-10 -translate-x-1/2"
+        >
+          <Image
+            src="/logo.avif"
+            alt="El Ladito de Ibarra — Heladería · Cafetería"
+            width={375}
+            height={347}
+            className="h-[min(30vw,145px)] w-auto"
+            priority
+          />
+        </a>
+      </div>
+
+      {/* ============ ESCRITORIO ============ */}
+      <nav className="mx-auto hidden h-24 w-full max-w-330 items-center justify-between px-6 lg:flex lg:px-14">
         <a href="#hero" aria-label="El Ladito de Ibarra — inicio">
           <Image
             src="/logo.avif"
             alt="El Ladito de Ibarra — Heladería · Cafetería"
             width={375}
             height={347}
-            className="h-14 w-auto md:h-18"
+            className="h-18 w-auto"
             priority
           />
         </a>
 
-        {/* Navegación de escritorio */}
-        <div className="hidden items-center gap-11 lg:flex">
+        <div className="flex items-center gap-11">
           {links.map((link, index) => (
             <a
               key={link.href}
@@ -71,18 +108,6 @@ export default function Navbar() {
             </a>
           ))}
         </div>
-
-        {/* Disparador del menú en móvil */}
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Abrir menú"
-          aria-expanded={open}
-          aria-controls="menu-movil"
-          className="-mr-2 cursor-pointer p-2 text-elladito-text-main transition-colors hover:text-elladito-primary lg:hidden"
-        >
-          <IoMenu className="h-8 w-8" />
-        </button>
       </nav>
 
       {/* Fondo atenuado */}
