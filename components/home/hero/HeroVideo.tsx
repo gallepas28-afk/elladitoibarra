@@ -19,6 +19,22 @@ type HeroVideoProps = {
   label: string;
 };
 
+/* Reproducción asegurada. React no serializa el atributo `muted` en el
+   HTML del servidor, así que el navegador bloquea el autoplay inicial;
+   se fuerza muted por propiedad y se reintenta play() cada vez que hay
+   una oportunidad (montaje, datos listos, interacción, volver a la
+   pestaña). Con el video silenciado, play() programático está permitido. */
+function asegurarReproduccion(video: HTMLVideoElement | null) {
+  if (!video) return;
+  video.muted = true;
+  video.defaultMuted = true;
+  if (video.paused) {
+    video.play().catch(() => {
+      /* bloqueado en este instante: otro frente lo reintentará */
+    });
+  }
+}
+
 /**
  * Protagonista en video con transición premium: dos <video> apilados en
  * doble buffer. Al cambiar de producto, la URL nueva se carga en la capa
@@ -46,22 +62,35 @@ export default function HeroVideo({ videoUrl, label }: HeroVideoProps) {
     setBuffer({ urls, front: back, requested: videoUrl });
   }
 
-  /* La capa que llega al frente arranca desde el inicio y en silencio
-     (muted explícito: requisito de autoplay en móviles). Si el video ya
+  /* La capa que llega al frente arranca desde el inicio. Si el video ya
      tiene datos al momento del cambio, se marca listo aquí mismo — el
      evento canplay pudo haberse disparado antes de enganchar el listener. */
   const front = buffer.front;
   useEffect(() => {
     const video = (front === 0 ? videoA : videoB).current;
     if (!video) return;
-    video.muted = true;
     video.currentTime = 0;
     if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
       setReady(true);
     }
-    video.play().catch(() => {
-      /* autoplay bloqueado: el video queda en frame 0, sin romper nada */
-    });
+    asegurarReproduccion(video);
+  }, [front]);
+
+  /* Frentes de rescate del autoplay: primera interacción del usuario
+     (cubre iOS en ahorro de energía y navegadores estrictos) y regreso
+     a la pestaña. Son pasivos y baratos; se limpian al desmontar. */
+  useEffect(() => {
+    const reanudar = () => {
+      asegurarReproduccion((front === 0 ? videoA : videoB).current);
+    };
+    window.addEventListener("pointerdown", reanudar, { passive: true });
+    window.addEventListener("keydown", reanudar);
+    document.addEventListener("visibilitychange", reanudar);
+    return () => {
+      window.removeEventListener("pointerdown", reanudar);
+      window.removeEventListener("keydown", reanudar);
+      document.removeEventListener("visibilitychange", reanudar);
+    };
   }, [front]);
 
   return (
@@ -69,19 +98,29 @@ export default function HeroVideo({ videoUrl, label }: HeroVideoProps) {
       {([0, 1] as const).map((index) => (
         <video
           key={index}
-          ref={index === 0 ? videoA : videoB}
+          ref={(el) => {
+            const ref = index === 0 ? videoA : videoB;
+            ref.current = el;
+            /* muted por propiedad apenas existe el nodo: el atributo no
+               llega en el HTML del servidor y sin él no hay autoplay */
+            if (el) {
+              el.muted = true;
+              el.defaultMuted = true;
+            }
+          }}
           src={buffer.urls[index]}
           muted
           loop
           playsInline
           autoPlay
           preload="auto"
+          onLoadedData={(event) => {
+            if (index === buffer.front) asegurarReproduccion(event.currentTarget);
+          }}
           onCanPlay={(event) => {
             if (index !== buffer.front) return;
             setReady(true);
-            /* reintento de reproducción por si el play() del efecto corrió
-               antes de que hubiera datos */
-            event.currentTarget.play().catch(() => {});
+            asegurarReproduccion(event.currentTarget);
           }}
           onPlaying={index === buffer.front ? () => setReady(true) : undefined}
           className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${

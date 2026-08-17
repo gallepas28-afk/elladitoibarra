@@ -130,12 +130,7 @@ export default function HeroSection() {
             alto del domo). El carrusel flota sobre el video.
             Desktop: el mismo video vive en el medallón circular. */}
         <div className="relative -mt-[min(46vw,225px)] h-svh w-full overflow-hidden bg-elladito-studio lg:order-2 lg:mt-0 lg:flex lg:h-auto lg:w-auto lg:items-center lg:justify-center lg:overflow-visible lg:bg-transparent">
-          {/* El video se asienta hacia el bottom: baja ~18% de pantalla
-              para que el producto quede en la mitad inferior, con el
-              carrusel superpuesto. El hueco superior lo pinta el fondo
-              estudio del escenario y lo corona el domo; el sobrante
-              inferior se recorta con el overflow del escenario. */}
-          <div className="absolute inset-x-0 top-[10svh] h-svh lg:relative lg:inset-auto lg:top-auto lg:h-[clamp(240px,44vh,480px)] lg:w-[clamp(240px,44vh,480px)] lg:shrink-0 lg:overflow-hidden lg:rounded-full lg:border-8 lg:border-elladito-primary lg:shadow-elladito-lg lg:shadow-elladito-primary/30">
+          <div className="absolute inset-0 lg:relative lg:inset-auto lg:h-[clamp(240px,44vh,480px)] lg:w-[clamp(240px,44vh,480px)] lg:shrink-0 lg:overflow-hidden lg:rounded-full lg:border-8 lg:border-elladito-primary lg:shadow-elladito-lg lg:shadow-elladito-primary/30">
             <HeroVideo videoUrl={activeVideo} label={featured.alt} />
           </div>
 
